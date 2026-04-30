@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Release Drive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79b8ff;
+            --success: #3fb950;
+            --danger: #f85149;
+            --warning: #d29922;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent), #a371f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* 设置面板 */
+        .settings-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .settings-panel h2 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .input-group input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .input-group input::placeholder {
+            color: #484f58;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .settings-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* 上传区域 */
+        .upload-area {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--accent);
+            background: rgba(88, 166, 255, 0.05);
+        }
+
+        .upload-area svg {
+            width: 48px;
+            height: 48px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .upload-area h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        /* 文件列表 */
+        .file-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .file-section-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .file-section-header h2 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-count {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .file-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            gap: 15px;
+            transition: background 0.2s;
+        }
+
+        .file-item:hover {
+            background: rgba(88, 166, 255, 0.03);
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .file-icon svg {
+            width: 20px;
+            height: 20px;
+            color: var(--accent);
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .file-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* 上传队列 */
+        .upload-queue {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .upload-queue.active {
+            display: block;
+        }
+
+        .upload-queue h3 {
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .upload-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .upload-item:last-child {
+            border-bottom: none;
+        }
+
+        .upload-progress {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .upload-progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .upload-progress-bar.success {
+            background: var(--success);
+        }
+
+        .upload-progress-bar.error {
+            background: var(--danger);
+        }
+
+        .upload-status {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Toast 通知 */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+        }
+
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.warning { border-left: 3px solid var(--warning); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .toast.removing {
+            animation: fadeOut 0.3s ease forwards;
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 450px;
+            width: 90%;
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h3 {
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* 加载动画 */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(13,17,23,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .loading-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border-width: 3px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.8rem; }
+            .file-item { padding: 10px 15px; }
+            .file-actions { flex-direction: column; gap: 4px; }
+            .file-actions .btn { padding: 4px 8px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 GitHub Release Drive</h1>
+            <p>将 GitHub Releases 当作免费网盘使用 · 单文件最大 2GB</p>
+        </header>
+
+        <!-- 设置面板 -->
+        <div class="settings-panel">
+            <h2>⚙️ 配置</h2>
+            <div class="settings-grid">
+                <div class="input-group">
+                    <label>GitHub Token (classic, 需要 repo 权限)</label>
+                    <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx">
+                </div>
+                <div class="input-group">
+                    <label>仓库 (格式: owner/repo)</label>
+                    <input type="text" id="repoName" placeholder="username/my-drive">
+                </div>
+                <div class="input-group">
+                    <label>Release Tag (默认: drive)</label>
+                    <input type="text" id="releaseTag" placeholder="drive" value="drive">
+                </div>
+            </div>
+            <div class="settings-actions">
+                <button class="btn btn-primary" onclick="saveSettings()">
+                    <span>💾</span> 保存配置
+                </button>
+                <button class="btn btn-secondary" onclick="loadSettings()">
+                    <span>📂</span> 加载已存配置
+                </button>
+                <button class="btn btn-success" onclick="initRelease()">
+                    <span>🚀</span> 初始化/检查 Release
+                </button>
+            </div>
+        </div>
+
+        <!-- 上传区域 -->
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <h3>点击或拖拽文件到此处上传</h3>
+            <p>支持多文件同时上传 · 单个文件最大 2GB</p>
+            <input type="file" id="fileInput" multiple onchange="handleFiles(this.files)">
+        </div>
+
+        <!-- 上传队列 -->
+        <div class="upload-queue" id="uploadQueue">
+            <h3>📤 上传队列</h3>
+            <div id="uploadList"></div>
+        </div>
+
+        <!-- 文件列表 -->
+        <div class="file-section">
+            <div class="file-section-header">
+                <h2>📁 文件列表 <span class="file-count" id="fileCount">0</span></h2>
+                <div>
+                    <button class="btn btn-secondary" onclick="refreshFileList()">
+                        <span>🔄</span> 刷新
+                    </button>
+                </div>
+            </div>
+            <div class="file-list" id="fileList">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <p>暂无文件，请先配置并初始化 Release</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>处理中...</p>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <h3>⚠️ 确认删除</h3>
+            <p id="deleteModalText">确定要删除这个文件吗？此操作不可恢复。</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 状态管理 ====================
+        const state = {
+            token: localStorage.getItem('gh_token') || '',
+            repo: localStorage.getItem('gh_repo') || '',
+            tag: localStorage.getItem('gh_tag') || 'drive',
+            releaseId: null,
+            files: [],
+            uploading: false
+        };
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('githubToken').value = state.token;
+            document.getElementById('repoName').value = state.repo;
+            document.getElementById('releaseTag').value = state.tag;
+
+            // 拖拽上传
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            if (state.token && state.repo) {
+                refreshFileList();
+            }
+        });
+
+        // ==================== 配置管理 ====================
+        function saveSettings() {
+            state.token = document.getElementById('githubToken').value.trim();
+            state.repo = document.getElementById('repoName').value.trim();
+            state.tag = document.getElementById('releaseTag').value.trim() || 'drive';
+
+            if (!state.token || !state.repo) {
+                showToast('请填写 Token 和仓库名称', 'error');
+                return;
+            }
+
+            localStorage.setItem('gh_token', state.token);
+            localStorage.setItem('gh_repo', state.repo);
+            localStorage.setItem('gh_tag', state.tag);
+
+            showToast('配置已保存到本地', 'success');
+        }
+
+        function loadSettings() {
+            state.token = localStorage.getItem('gh_token') || '';
+            state.repo = localStorage.getItem('gh_repo') || '';
+            state.tag = localStorage.getItem('gh_tag') || 'drive';
+
+            document.getElementById('githubToken').value = state.token;
+            document.getElementById('repoName').value = state.repo;
+            document.getElementById('releaseTag').value = state.tag;
+
+            showToast('配置已加载', 'success');
+        }
+
+        // ==================== API 请求 ====================
+        async function ghApi(path, options = {}) {
+            const url = `https://api.github.com${path}`;
+            const res = await fetch(url, {
+                ...options,
+                headers: {
+                    'Authorization': `token ${state.token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'X-GitHub-Api-Version': '2022-11-28',
+                    ...options.headers
+                }
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.message || `HTTP ${res.status}`);
+            }
+            return res.json();
+        }
+
+        // ==================== Release 管理 ====================
+        async function initRelease() {
+            if (!state.token || !state.repo) {
+                showToast('请先保存配置', 'warning');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                // 尝试获取已有 release
+                let release = await ghApi(`/repos/${state.repo}/releases/tags/${state.tag}`).catch(() => null);
+
+                if (!release) {
+                    // 创建新 release
+                    release = await ghApi(`/repos/${state.repo}/releases`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            tag_name: state.tag,
+                            name: '📦 GitHub Drive Storage',
+                            body: 'This release is used as cloud storage. Do not delete manually.',
+                            draft: false,
+                            prerelease: false
+                        })
+                    });
+                    showToast('Release 创建成功', 'success');
+                } else {
+                    showToast('Release 已存在，已连接', 'success');
+                }
+
+                state.releaseId = release.id;
+                await refreshFileList();
+            } catch (err) {
+                showToast('初始化失败: ' + err.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // ==================== 文件列表 ====================
+        async function refreshFileList() {
+            if (!state.token || !state.repo) return;
+
+            showLoading(true);
+            try {
+                const release = await ghApi(`/repos/${state.repo}/releases/tags/${state.tag}`);
+                state.releaseId = release.id;
+                state.files = release.assets || [];
+
+                renderFileList();
+            } catch (err) {
+                if (err.message.includes('404')) {
+                    showToast('Release 不存在，请先初始化', 'warning');
+                } else {
+                    showToast('获取文件列表失败: ' + err.message, 'error');
+                }
+                state.files = [];
+                renderFileList();
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function renderFileList() {
+            const container = document.getElementById('fileList');
+            const countEl = document.getElementById('fileCount');
+            countEl.textContent = state.files.length;
+
+            if (state.files.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <p>暂无文件，请上传</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.files.map(file => {
+                const size = formatSize(file.size);
+                const date = new Date(file.created_at).toLocaleString('zh-CN');
+                return `
+                    <div class="file-item">
+                        <div class="file-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <div class="file-info">
+                            <div class="file-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+                            <div class="file-meta">${size} · ${date} · ${file.download_count} 次下载</div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-primary" onclick="downloadFile('${file.browser_download_url}', '${escapeHtml(file.name)}')">
+                                <span>⬇️</span> 下载
+                            </button>
+                            <button class="btn btn-secondary" onclick="copyLink('${file.browser_download_url}')">
+                                <span>🔗</span> 复制
+                            </button>
+                            <button class="btn btn-danger" onclick="confirmDelete(${file.id}, '${escapeHtml(file.name)}')">
+                                <span>🗑️</span> 删除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 上传 ====================
+        async function handleFiles(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            if (!state.token || !state.repo) {
+                showToast('请先配置 GitHub Token 和仓库', 'warning');
+                return;
+            }
+
+            // 确保 release 存在
+            if (!state.releaseId) {
+                showToast('请先初始化 Release', 'warning');
+                return;
+            }
+
+            const files = Array.from(fileList);
+            const queueEl = document.getElementById('uploadQueue');
+            const listEl = document.getElementById('uploadList');
+            queueEl.classList.add('active');
+
+            // 创建上传项 UI
+            const uploadItems = {};
+            files.forEach((file, idx) => {
+                const id = `upload-${Date.now()}-${idx}`;
+                const div = document.createElement('div');
+                div.className = 'upload-item';
+                div.id = id;
+                div.innerHTML = `
+                    <div style="width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.85rem;" title="${escapeHtml(file.name)}">
+                        ${escapeHtml(file.name)}
+                    </div>
+                    <div class="upload-progress">
+                        <div class="upload-progress-bar" style="width:0%"></div>
+                    </div>
+                    <div class="upload-status" id="${id}-status">等待中</div>
+                `;
+                listEl.appendChild(div);
+                uploadItems[file.name] = { id, div, bar: div.querySelector('.upload-progress-bar'), status: document.getElementById(`${id}-status`) };
+            });
+
+            // 逐个上传（GitHub API 建议串行上传避免冲突）
+            for (const file of files) {
+                const item = uploadItems[file.name];
+                item.status.textContent = '上传中...';
+
+                try {
+                    await uploadSingleFile(file, (progress) => {
+                        item.bar.style.width = `${progress}%`;
+                    });
+                    item.bar.classList.add('success');
+                    item.status.textContent = '完成';
+                    showToast(`「${file.name}」上传成功`, 'success');
+                } catch (err) {
+                    item.bar.classList.add('error');
+                    item.status.textContent = '失败';
+                    showToast(`「${file.name}」上传失败: ${err.message}`, 'error');
+                }
+            }
+
+            // 刷新列表
+            await refreshFileList();
+
+            // 3秒后清除上传队列
+            setTimeout(() => {
+                listEl.innerHTML = '';
+                queueEl.classList.remove('active');
+            }, 3000);
+        }
+
+        async function uploadSingleFile(file, onProgress) {
+            const uploadUrl = `https://uploads.github.com/repos/${state.repo}/releases/${state.releaseId}/assets?name=${encodeURIComponent(file.name)}`;
+
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        onProgress(Math.round((e.loaded / e.total) * 100));
+                    }
+                });
+
+                xhr.addEventListener('load', () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        onProgress(100);
+                        resolve();
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}`));
+                    }
+                });
+
+                xhr.addEventListener('error', () => reject(new Error('网络错误')));
+                xhr.addEventListener('abort', () => reject(new Error('上传已取消')));
+
+                xhr.open('POST', uploadUrl);
+                xhr.setRequestHeader('Authorization', `token ${state.token}`);
+                xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+                xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+                xhr.send(file);
+            });
+        }
+
+        // ==================== 下载 ====================
+        function downloadFile(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('开始下载', 'success');
+        }
+
+        function copyLink(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('下载链接已复制到剪贴板', 'success');
+            }).catch(() => {
+                showToast('复制失败', 'error');
+            });
+        }
+
+        // ==================== 删除 ====================
+        let pendingDeleteId = null;
+
+        function confirmDelete(assetId, filename) {
+            pendingDeleteId = assetId;
+            document.getElementById('deleteModalText').textConte
