@@ -4,532 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GitHub Release Drive</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg: #0d1117;
-            --bg-secondary: #161b22;
-            --bg-tertiary: #21262d;
-            --border: #30363d;
-            --text: #c9d1d9;
-            --text-secondary: #8b949e;
-            --accent: #58a6ff;
-            --accent-hover: #79b8ff;
-            --success: #3fb950;
-            --danger: #f85149;
-            --warning: #d29922;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        header {
-            text-align: center;
-            padding: 40px 0 30px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 30px;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            background: linear-gradient(135deg, var(--accent), #a371f7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-        }
-
-        header p {
-            color: var(--text-secondary);
-            font-size: 1rem;
-        }
-
-        /* 设置面板 */
-        .settings-panel {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 25px;
-        }
-
-        .settings-panel h2 {
-            font-size: 1.1rem;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .settings-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 15px;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .input-group label {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .input-group input {
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 10px 12px;
-            color: var(--text);
-            font-size: 0.9rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .input-group input:focus {
-            border-color: var(--accent);
-        }
-
-        .input-group input::placeholder {
-            color: #484f58;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px 20px;
-            border-radius: 6px;
-            border: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            white-space: nowrap;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background: var(--accent-hover);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: #fff;
-        }
-
-        .btn-success:hover {
-            opacity: 0.9;
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-        }
-
-        .btn-danger:hover {
-            opacity: 0.9;
-        }
-
-        .btn-secondary {
-            background: var(--bg-tertiary);
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: var(--border);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .settings-actions {
-            margin-top: 15px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        /* 上传区域 */
-        .upload-area {
-            background: var(--bg-secondary);
-            border: 2px dashed var(--border);
-            border-radius: 12px;
-            padding: 40px;
-            text-align: center;
-            margin-bottom: 25px;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .upload-area:hover, .upload-area.dragover {
-            border-color: var(--accent);
-            background: rgba(88, 166, 255, 0.05);
-        }
-
-        .upload-area svg {
-            width: 48px;
-            height: 48px;
-            color: var(--text-secondary);
-            margin-bottom: 15px;
-        }
-
-        .upload-area h3 {
-            font-size: 1.2rem;
-            margin-bottom: 8px;
-        }
-
-        .upload-area p {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        .upload-area input[type="file"] {
-            display: none;
-        }
-
-        /* 文件列表 */
-        .file-section {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .file-section-header {
-            padding: 15px 20px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .file-section-header h2 {
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .file-count {
-            background: var(--bg-tertiary);
-            color: var(--text-secondary);
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-        }
-
-        .file-list {
-            max-height: 500px;
-            overflow-y: auto;
-        }
-
-        .file-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 20px;
-            border-bottom: 1px solid var(--border);
-            gap: 15px;
-            transition: background 0.2s;
-        }
-
-        .file-item:hover {
-            background: rgba(88, 166, 255, 0.03);
-        }
-
-        .file-item:last-child {
-            border-bottom: none;
-        }
-
-        .file-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            background: var(--bg-tertiary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .file-icon svg {
-            width: 20px;
-            height: 20px;
-            color: var(--accent);
-        }
-
-        .file-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .file-name {
-            font-weight: 500;
-            font-size: 0.95rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .file-meta {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        .file-actions {
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .file-actions .btn {
-            padding: 6px 12px;
-            font-size: 0.8rem;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-secondary);
-        }
-
-        .empty-state svg {
-            width: 64px;
-            height: 64px;
-            margin-bottom: 15px;
-            opacity: 0.5;
-        }
-
-        /* 上传队列 */
-        .upload-queue {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 15px 20px;
-            margin-bottom: 25px;
-            display: none;
-        }
-
-        .upload-queue.active {
-            display: block;
-        }
-
-        .upload-queue h3 {
-            font-size: 0.95rem;
-            margin-bottom: 12px;
-        }
-
-        .upload-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .upload-item:last-child {
-            border-bottom: none;
-        }
-
-        .upload-progress {
-            flex: 1;
-            height: 6px;
-            background: var(--bg-tertiary);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .upload-progress-bar {
-            height: 100%;
-            background: var(--accent);
-            border-radius: 3px;
-            transition: width 0.3s;
-        }
-
-        .upload-progress-bar.success {
-            background: var(--success);
-        }
-
-        .upload-progress-bar.error {
-            background: var(--danger);
-        }
-
-        .upload-status {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            min-width: 60px;
-            text-align: right;
-        }
-
-        /* Toast 通知 */
-        .toast-container {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .toast {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            animation: slideIn 0.3s ease;
-            max-width: 350px;
-        }
-
-        .toast.success { border-left: 3px solid var(--success); }
-        .toast.error { border-left: 3px solid var(--danger); }
-        .toast.warning { border-left: 3px solid var(--warning); }
-
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        @keyframes fadeOut {
-            from { opacity: 1; }
-            to { opacity: 0; }
-        }
-
-        .toast.removing {
-            animation: fadeOut 0.3s ease forwards;
-        }
-
-        /* 模态框 */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s;
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .modal {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 25px;
-            max-width: 450px;
-            width: 90%;
-            transform: scale(0.95);
-            transition: transform 0.2s;
-        }
-
-        .modal-overlay.active .modal {
-            transform: scale(1);
-        }
-
-        .modal h3 {
-            margin-bottom: 15px;
-        }
-
-        .modal p {
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
-        /* 加载动画 */
-        .spinner {
-            width: 16px;
-            height: 16px;
-            border: 2px solid var(--border);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .loading-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(13,17,23,0.8);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            z-index: 998;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s;
-        }
-
-        .loading-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        .loading-overlay .spinner {
-            width: 40px;
-            height: 40px;
-            border-width: 3px;
-        }
-
-        /* 响应式 */
-        @media (max-width: 640px) {
-            header h1 { font-size: 1.8rem; }
-            .file-item { padding: 10px 15px; }
-            .file-actions { flex-direction: column; gap: 4px; }
-            .file-actions .btn { padding: 4px 8px; font-size: 0.75rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
@@ -543,12 +18,12 @@
             <h2>⚙️ 配置</h2>
             <div class="settings-grid">
                 <div class="input-group">
-                    <label>GitHub Token (classic, 需要 repo 权限)</label>
+                    <label>GitHub Token (classic, 需要 repo 权限) <span style="color:var(--danger)">*</span></label>
                     <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx">
                 </div>
                 <div class="input-group">
                     <label>仓库 (格式: owner/repo)</label>
-                    <input type="text" id="repoName" placeholder="username/my-drive">
+                    <input type="text" id="repoName" placeholder="username/my-drive" disabled>
                 </div>
                 <div class="input-group">
                     <label>Release Tag (默认: drive)</label>
@@ -557,10 +32,7 @@
             </div>
             <div class="settings-actions">
                 <button class="btn btn-primary" onclick="saveSettings()">
-                    <span>💾</span> 保存配置
-                </button>
-                <button class="btn btn-secondary" onclick="loadSettings()">
-                    <span>📂</span> 加载已存配置
+                    <span>💾</span> 保存 Token
                 </button>
                 <button class="btn btn-success" onclick="initRelease()">
                     <span>🚀</span> 初始化/检查 Release
@@ -629,10 +101,15 @@
     </div>
 
     <script>
+        // ==================== 硬编码配置 ====================
+        // 修改这一行即可更换仓库
+        const HARD_CODED_REPO = 'winner8877/cloud-drive';
+        // ===================================================
+
         // ==================== 状态管理 ====================
         const state = {
             token: localStorage.getItem('gh_token') || '',
-            repo: localStorage.getItem('gh_repo') || '',
+            repo: HARD_CODED_REPO,
             tag: localStorage.getItem('gh_tag') || 'drive',
             releaseId: null,
             files: [],
@@ -668,31 +145,17 @@
         // ==================== 配置管理 ====================
         function saveSettings() {
             state.token = document.getElementById('githubToken').value.trim();
-            state.repo = document.getElementById('repoName').value.trim();
             state.tag = document.getElementById('releaseTag').value.trim() || 'drive';
 
-            if (!state.token || !state.repo) {
-                showToast('请填写 Token 和仓库名称', 'error');
+            if (!state.token) {
+                showToast('请填写 GitHub Token', 'error');
                 return;
             }
 
             localStorage.setItem('gh_token', state.token);
-            localStorage.setItem('gh_repo', state.repo);
             localStorage.setItem('gh_tag', state.tag);
 
-            showToast('配置已保存到本地', 'success');
-        }
-
-        function loadSettings() {
-            state.token = localStorage.getItem('gh_token') || '';
-            state.repo = localStorage.getItem('gh_repo') || '';
-            state.tag = localStorage.getItem('gh_tag') || 'drive';
-
-            document.getElementById('githubToken').value = state.token;
-            document.getElementById('repoName').value = state.repo;
-            document.getElementById('releaseTag').value = state.tag;
-
-            showToast('配置已加载', 'success');
+            showToast('Token 已保存到本地', 'success');
         }
 
         // ==================== API 请求 ====================
@@ -717,24 +180,22 @@
 
         // ==================== Release 管理 ====================
         async function initRelease() {
-            if (!state.token || !state.repo) {
-                showToast('请先保存配置', 'warning');
+            if (!state.token) {
+                showToast('请先填写并保存 GitHub Token', 'warning');
                 return;
             }
 
             showLoading(true);
             try {
-                // 尝试获取已有 release
                 let release = await ghApi(`/repos/${state.repo}/releases/tags/${state.tag}`).catch(() => null);
 
                 if (!release) {
-                    // 创建新 release
                     release = await ghApi(`/repos/${state.repo}/releases`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             tag_name: state.tag,
-                            name: '📦 GitHub Drive Storage',
+                            name: 'GitHub Drive Storage',
                             body: 'This release is used as cloud storage. Do not delete manually.',
                             draft: false,
                             prerelease: false
@@ -756,14 +217,13 @@
 
         // ==================== 文件列表 ====================
         async function refreshFileList() {
-            if (!state.token || !state.repo) return;
+            if (!state.token) return;
 
             showLoading(true);
             try {
                 const release = await ghApi(`/repos/${state.repo}/releases/tags/${state.tag}`);
                 state.releaseId = release.id;
                 state.files = release.assets || [];
-
                 renderFileList();
             } catch (err) {
                 if (err.message.includes('404')) {
@@ -829,12 +289,10 @@
         // ==================== 上传 ====================
         async function handleFiles(fileList) {
             if (!fileList || fileList.length === 0) return;
-            if (!state.token || !state.repo) {
-                showToast('请先配置 GitHub Token 和仓库', 'warning');
+            if (!state.token) {
+                showToast('请先填写并保存 GitHub Token', 'warning');
                 return;
             }
-
-            // 确保 release 存在
             if (!state.releaseId) {
                 showToast('请先初始化 Release', 'warning');
                 return;
@@ -845,7 +303,6 @@
             const listEl = document.getElementById('uploadList');
             queueEl.classList.add('active');
 
-            // 创建上传项 UI
             const uploadItems = {};
             files.forEach((file, idx) => {
                 const id = `upload-${Date.now()}-${idx}`;
@@ -865,7 +322,6 @@
                 uploadItems[file.name] = { id, div, bar: div.querySelector('.upload-progress-bar'), status: document.getElementById(`${id}-status`) };
             });
 
-            // 逐个上传（GitHub API 建议串行上传避免冲突）
             for (const file of files) {
                 const item = uploadItems[file.name];
                 item.status.textContent = '上传中...';
@@ -884,10 +340,8 @@
                 }
             }
 
-            // 刷新列表
             await refreshFileList();
 
-            // 3秒后清除上传队列
             setTimeout(() => {
                 listEl.innerHTML = '';
                 queueEl.classList.remove('active');
@@ -938,9 +392,11 @@
             showToast('开始下载', 'success');
         }
 
-        function copyLink(url) {
+        function copyLink(originalUrl) {
+            const useProxy = confirm('是否使用代理链接？\n\n确定 = 使用 ghproxy 代理\n取消 = 原始 GitHub 链接');
+            const url = useProxy ? 'https://gh-proxy.org/' + originalUrl : originalUrl;
             navigator.clipboard.writeText(url).then(() => {
-                showToast('下载链接已复制到剪贴板', 'success');
+                showToast('已复制: ' + (useProxy ? '代理链接' : '原始链接'), 'success');
             }).catch(() => {
                 showToast('复制失败', 'error');
             });
@@ -951,4 +407,68 @@
 
         function confirmDelete(assetId, filename) {
             pendingDeleteId = assetId;
-            document.getElementById('deleteModalText').textConte
+            document.getElementById('deleteModalText').textContent = `确定要删除「${filename}」吗？此操作不可恢复。`;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            closeModal();
+            if (!pendingDeleteId) return;
+
+            showLoading(true);
+            try {
+                await ghApi(`/repos/${state.repo}/releases/assets/${pendingDeleteId}`, {
+                    method: 'DELETE'
+                });
+                showToast('文件已删除', 'success');
+                await refreshFileList();
+            } catch (err) {
+                showToast('删除失败: ' + err.message, 'error');
+            } finally {
+                showLoading(false);
+                pendingDeleteId = null;
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            pendingDeleteId = null;
+        }
+
+        // ==================== 工具函数 ====================
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            toast.innerHTML = `<span>${icons[type] || icons.info}</span><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').classList.toggle('active', show);
+        }
+    </script>
+</body>
+</html>
